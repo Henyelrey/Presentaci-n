@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análisis Organizacional Scotiabank Perú</title>
+    <style>
+        :root {
+            --primary: #EC111A; /* Rojo Scotiabank */
+            --primary-dark: #b90e15;
+            --text: #333333;
+            --bg: #f5f5f5;
+            --slide-bg: #ffffff;
+            --sidebar-width: 300px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+        }
+
+        /* --- Sidebar de Navegación --- */
+        #sidebar {
+            width: var(--sidebar-width);
+            background: #222;
+            color: #fff;
+            height: 100%;
+            overflow-y: auto;
+            position: fixed;
+            left: 0;
+            top: 0;
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .brand {
+            padding: 20px;
+            background: var(--primary);
+            font-weight: bold;
+            font-size: 1.2rem;
+            text-align: center;
+            border-bottom: 2px solid var(--primary-dark);
+        }
+
+        #toc {
+            list-style: none;
+            padding: 0;
+        }
+
+        #toc li {
+            border-bottom: 1px solid #333;
+        }
+
+        #toc button {
+            background: none;
+            border: none;
+            color: #ccc;
+            width: 100%;
+            text-align: left;
+            padding: 12px 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        #toc button:hover {
+            background: #333;
+            color: #fff;
+            padding-left: 25px;
+        }
+
+        #toc button.active {
+            background: var(--primary);
+            color: white;
+            border-left: 5px solid white;
+        }
+
+        /* --- Área Principal --- */
+        #main-content {
+            margin-left: var(--sidebar-width);
+            width: calc(100% - var(--sidebar-width));
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header Superior */
+        header {
+            background: #fff;
+            padding: 10px 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+            height: 60px;
+        }
+
+        .slide-title-header {
+            font-weight: bold;
+            color: var(--primary);
+            font-size: 1.1rem;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-nav {
+            padding: 8px 15px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .btn-nav:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* --- Slides --- */
+        #presentation-container {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            background: #e0e0e0;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 40px 60px;
+            background: var(--slide-bg);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            overflow-y: auto; /* Scroll interno si hay mucho texto */
+            pointer-events: none;
+            display: none; /* Ocultar completamente para no interferir */
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+            display: block;
+        }
+
+        /* --- Estilos de Contenido --- */
+        h1 {
+            color: var(--primary);
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            border-bottom: 3px solid var(--primary);
+            padding-bottom: 10px;
+        }
+
+        h2 {
+            color: var(--text);
+            font-size: 1.8rem;
+            margin-top: 10px;
+            margin-bottom: 20px;
+        }
+
+        h3 {
+            color: var(--primary);
+            font-size: 1.4rem;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+
+        h4 {
+            color: #555;
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        p {
+            line-height: 1.6;
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+
+        ul, ol {
+            margin-bottom: 15px;
+            padding-left: 25px;
+        }
+
+        li {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        /* Tablas */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.9rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background-color: var(--primary);
+            color: white;
+            font-weight: bold;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        /* Placeholders de Imágenes */
+        .img-box {
+            width: 100%;
+            background: #f8f9fa;
+            border: 2px dashed #ccc;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            margin: 20px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 200px;
+            color: #666;
+        }
+
+        .img-icon {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .img-caption {
+            font-style: italic;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+
+        .logo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .logo-item {
+            border: 1px solid #eee;
+            padding: 10px;
+            text-align: center;
+            background: #fff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        /* Footer Slide */
+        .slide-footer {
+            margin-top: 30px;
+            padding-top: 10px;
+            border-top: 1px solid #eee;
+            font-size: 0.8rem;
+            color: #888;
+            text-align: center;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #999;
+        }
+
+        @media (max-width: 768px) {
+            #sidebar {
+                transform: translateX(-100%);
+            }
+            #main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+            .slide {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar de Navegación -->
+    <nav id="sidebar">
+        <div class="brand">SCOTIABANK PERÚ</div>
+        <ul id="toc">
+            <!-- Se generará dinámicamente con JS -->
+        </ul>
+    </nav>
+
+    <!-- Contenido Principal -->
+    <div id="main-content">
+        <header>
+            <div class="slide-title-header" id="header-title">Portada</div>
+            <div class="controls">
+                <button class="btn-nav" onclick="prevSlide()" id="btnPrev">Anterior</button>
+                <span id="slide-counter" style="display:flex; align-items:center; padding:0 10px; font-weight:bold; color:#555;">1/30</span>
+                <button class="btn-nav" onclick="nextSlide()" id="btnNext">Siguiente</button>
+            </div>
+        </header>
+
+        <div id="presentation-container">
+            
+            <!-- Slide 0: Portada -->
+            <div class="slide active" data-title="Portada">
+                <div style="text-align: center; margin-top: 40px;">
+                    <h2 style="color: #666; font-size: 1.5rem; border:none;">UNIVERSIDAD PERUANA UNIÓN</h2>
+                    <h3 style="color: #444; margin: 5px 0;">FACULTAD DE INGENIERÍA Y ARQUITECTURA</h3>
+                    <p style="text-align: center; color: #666;">Escuela Académico Profesional de Ingeniería de Sistemas</p>
+                    
+                    <div class="img-box" style="height: 150px; width: 150px; margin: 30px auto; border-radius: 50%;">
+                        <div class="img-icon">🏛️</div>
+                        <div>LOGO UPeU</div>
+                    </div>
+
+                    <h1 style="font-size: 3rem; margin: 20px 0;">Análisis organizacional de la empresa SCOTIABANK</h1>
+                    
+                    <div style="background: white; padding: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); border-radius: 8px; display: inline-block; text-align: left; margin: 20px auto; min-width: 300px;">
+                        <h4 style="color: var(--primary); text-align: center; margin-bottom: 15px;">RESPONSABLES</h4>
+                        <ul style="list-style: none; padding: 0; text-align: center;">
+                            <li>Nick Saim Mayta Jara</li>
+                            <li>Henyelrey Lucio Garcia Chura</li>
+                            <li>David Romero Nina</li>
+                            <li>Jhan Logan Ramos Quispe</li>
+                            <li>Yamil Valente Quispe Cuellar</li>
+                            <li>Roy Guimel Huaricallo Turpo</li>
+                        </ul>
+                    </div>
+                    
+                    <p style="text-align: center;"><strong>Docente:</strong> Mg. Nancy Esther Casildo Bedón</p>
+                    <p style="text-align: center;"><strong>Curso:</strong> Ingeniería Administrativa</p>
+                    <p style="text-align: center; color: var(--primary); font-weight: bold;">Juliaca - 2025</p>
+                </div>
+            </div>
+
+            <!-- Slide 1: Introducción -->
+            <div class="slide" data-title="Introducción">
+                <h1>Introducción</h1>
+                <p>La historia de Scotiabank en el Perú es un fiel reflejo de la política de expansión global de su matriz, The Bank of Nova Scotia (BNS), que, desde su fundación en 1832 en Halifax, Nueva Escocia, Canadá, ha tenido una profunda historia. Desde su origen, la inclinación internacional de BNS fue evidente que le permitió establecer su primera sede fuera de Canadá en 1885 y una posterior expansión progresiva por el Caribe y América Latina, generando así que a finales de siglo XX sea el banco más internacional de Canadá.</p>
+                <p>La forma de proceder con respecto a otros bancos, Scotiabank eligió un esquema de participación en el mercado peruano fundamentado en el modelo de adquisición y consolidación a gran escala. Le permitió obviarse en parte los largos y costosos procesos de construcción de marca y de red desde cero en el país, por esta razón se optó por la vía de adquirir de forma instantánea una masa significativa de operaciones.</p>
+                <p>El movimiento definitorio fue la adquisición por etapas de una participación mayoritaria en dos instituciones financieras peruanas consolidadas, el Banco Wiese Sudameris (BWS) y el Banco Sudamericano, y su culminación se produce el 13 de mayo de 2006 con la fusión legal y operativa de las mismas que dio lugar oficialmente a Scotiabank Perú S.A.A.</p>
+                <p>La expansión inorgánica del banco no pareció detenerse ahí, sino que el Grupo Scotiabank, en 2008, continuó incrementando su control sobre la filial peruana aumentando su participación (tanto directa como indirecta) que pasó del 78% al aproximadamente el 98% de participación. Pasada una década, en 2019, la entidad ejecutó una nueva compra de carácter estratégico haciéndose dueño del 51% de las acciones de Banco Cencosud Perú.</p>
+            </div>
+
+            <!-- Slide 2: 1.1 Reseña Histórica -->
+            <div class="slide" data-title="1.1. Reseña Histórica">
+                <h1>1. Aspectos Generales de la Empresa</h1>
+                <h3>1.1. Reseña Histórica de la Empresa</h3>
+                
+                <div class="img-box">
+                    <img src="imagenes/LineaCronologica.png" alt="Hitos históricos de Scotiabank" style="max-width: 100%; height: auto;">
+                    
+                    <div class="img-caption">Figura 1: Hitos históricos de Scotiabank (1832 - 2024)</div>
+                </div>
+
+                <p>La trayectoria y el paso de Scotiabank en el Perú son la mejor evidencia de la aplicación del ADN corporativo de su matriz el cual tiene que ver con utilizar las adquisiciones de gran escala como vehículos de entrada y de expansión de los mercados estratégicos.</p>
+                <p>La fusión legal y operativa del Banco Wiese Sudameris y Banco Sudamericano el 13 de mayo de 2006 fue definitoria, porque de manera sistémica definió a la nueva entidad como el tercer banco más importante del país.</p>
+            </div>
+
+            <!-- Slide 3: 1.2 Ubicación Geográfica -->
+            <div class="slide" data-title="1.2. Ubicación Geográfica">
+                <h3>1.2. Ubicación Geográfica</h3>
+                <p>La sede principal de Scotiabank Perú S.A.A. está situada en la <strong>Avenida Dionisio Derteano 102, distrito de San Isidro, Lima, Perú.</strong> Tal localización se halla en la zona neurálgica del centro financiero del país. Esta ubicación le proporciona una ventaja competitiva al estar en las proximidades de sus principales clientes corporativos, entidades reguladoras del sistema financiero y talento profesional.</p>
+                
+                <div style="display: flex; gap: 20px;">
+    
+    <div class="img-box" style="flex: 1;">
+        <img src="imagenes/UbicMaps.png" alt="Ubicación en Google Maps" style="width: 100%; height: auto; border-radius: 5px;">
+        
+        <div class="img-caption">Figura 2: Ubicación en San Isidro, Lima</div>
+    </div>
+
+    <div class="img-box" style="flex: 1;">
+        <img src="imagenes/Street.png" alt="Vista en Street View" style="width: 100%; height: auto; border-radius: 5px;">
+        
+        <div class="img-caption">Figura 3: Fachada de la Sede Principal</div>
+    </div>
+
+</div>
+            </div>
+
+            <!-- Slide 4: 1.3 Locales y Filiales -->
+            <div class="slide" data-title="1.3. Locales y Filiales">
+                <h3>1.3. Locales, Filiales, Mapa de Lugares Geográficos</h3>
+                <p>Scotiabank Perú opera como un conglomerado financiero que cuenta con varias subsidiarias importantes:</p>
+                <ul>
+                    <li><strong>Profuturo AFP S.A.:</strong> Calle Coronel Andrés Reyes 495, San Isidro.</li>
+                    <li><strong>Scotia Fondos S.A.F.:</strong> Av. Dionisio Derteano 102, San Isidro.</li>
+                    <li><strong>Scotia Sociedad Agente de Bolsa S.A.:</strong> Av. Dionisio Derteano 102, San Isidro.</li>
+                    <li><strong>CrediScotia Financiera S.A.:</strong> Orientada a consumo (Recientemente vendida a Banco Santander).</li>
+                </ul>
+
+                <p><strong>Red de Distribución Híbrida:</strong></p>
+                <ul>
+                    <li><strong>Red de Agencias:</strong> Sucursales completas en Lima y provincias.</li>
+                    <li><strong>Red de Agentes Corresponsales:</strong> Puntos "Agente SBP" en bodegas y farmacias.</li>
+                </ul>
+
+                    <div class="img-box">
+                        
+                        <div style="display: flex; gap: 10px; justify-content: space-between; margin-bottom: 10px;">
+
+                            <img src="imagenes/fig6.png" alt="Mapa Lima" style="flex: 1; height: 200px; object-fit: cover; border-radius: 4px; border: 1px solid #ccc;">
+
+                            <img src="imagenes/fig7.png" alt="Mapa Puno" style="flex: 1; height: 200px; object-fit: cover; border-radius: 4px; border: 1px solid #ccc;">
+
+                            <img src="imagenes/fig8.png" alt="Mapa Juliaca" style="flex: 1; height: 200px; object-fit: cover; border-radius: 4px; border: 1px solid #ccc;">
+
+                        </div>
+                        
+                        <div class="img-caption">Figuras 6, 7 y 8: Mapas de Sucursales en Lima, Puno y Juliaca</div>
+                    </div>
+            </div>
+
+            <!-- Slide 5: 1.4 Marcas y Logotipos (Parte 1) -->
+            <div class="slide" data-title="1.4. Marcas y Logotipos (1)">
+                <h3>1.4. Marcas, Emblemas y Logotipos</h3>
+                <p>Entre el año 1832 y el año 2019, el logotipo de Scotiabank ha presentado una evolución muy importante. No se trataba de un simple renovar estético, sino que presentaban valores organizacionales: confianza, rigidez, innovación.</p>
+                
+                 <div class="logo-grid">
+                    <div class="logo-item">
+                        <h4>1.4.1. Sello Corporativo (1832)</h4>
+                        <img src="imagenes/1832.png" alt="Sello Corporativo 1832" style="max-height: 60px; width: auto; display: block; margin: 5px auto;">
+                        <p style="font-size:0.8rem;">Escudo con velero, bacalao y arado. Representa industrias de Canadá.</p>
+                    </div>
+
+                    <div class="logo-item">
+                        <h4>1.4.2. Escudo de Armas (1921)</h4>
+                        <img src="imagenes/1921.png" alt="Escudo de Armas 1921" style="max-height: 60px; width: auto; display: block; margin: 5px auto;">
+                        <p style="font-size:0.8rem;">Ciervo, unicornio y lema "Strength, Integrity, Service".</p>
+                    </div>
+
+                    <div class="logo-item">
+                        <h4>1.4.3. General Office (1951)</h4>
+                        <img src="imagenes/1951.png" alt="Edificio General Office 1951" style="max-height: 60px; width: auto; display: block; margin: 5px auto;">
+                        <p style="font-size:0.8rem;">Inspirado en el edificio central en Toronto. Modernidad.</p>
+                    </div>
+
+                    <div class="logo-item">
+                        <h4>1.4.4. Primera Wordmark (1961)</h4>
+                        <img src="imagenes/1961.png" alt="Wordmark Scotiabank 1961" style="max-height: 60px; width: auto; display: block; margin: 5px auto;">
+                        <p style="font-size:0.8rem;">Escritura gótica "Scotia" y mecanizada "bank". Tradición + Modernidad.</p>
+                    </div>
+
+                    <div class="logo-item">
+                        <h4>1.4.5. Globo y Flecha (1963)</h4>
+                        <img src="imagenes/1963.png" alt="Logo Globo y Flecha 1963" style="max-height: 60px; width: auto; display: block; margin: 5px auto;">
+                        <p style="font-size:0.8rem;">Enfatiza la proyección internacional.</p>
+                    </div>
+
+                    <div class="logo-item">
+                        <h4>1.4.6. Flying S (1974)</h4>
+                        <img src="imagenes/1974.png" alt="Logo Flying S 1974" style="max-height: 60px; width: auto; display: block; margin: 5px auto;">
+                        <p style="font-size:0.8rem;">La emblemática S voladora con el color "Scotia Red".</p>
+                    </div>
+                </div>
+            </div>
+
+             <!-- Slide 6: 1.4 Marcas y Logotipos (Parte 2) -->
+             <div class="slide" data-title="1.4. Marcas y Logotipos (2)">
+                    <h3>Continuación Evolución de Marca</h3>
+                    
+                    <div class="logo-grid">
+                        <div class="logo-item">
+                            <h4>1.4.7. 150 Aniversario (1982)</h4>
+                            <img src="imagenes/1982.png" alt="150 Aniversario" style="max-height: 60px; width: auto; display: block; margin: 5px auto;">
+                            <p style="font-size:0.8rem;">Logotipo conmemorativo con el número 150 entrelazado.</p>
+                        </div>
+
+                        <div class="logo-item">
+                            <h4>1.4.8. Variación Flying S (1987)</h4>
+                            <img src="imagenes/1987.png" alt="Variación Flying S" style="max-height: 60px; width: auto; display: block; margin: 5px auto;">
+                            <p style="font-size:0.8rem;">Rectángulo fondo rojo, letra blanca. Flexibilidad.</p>
+                        </div>
+
+                        <div class="logo-item">
+                            <h4>1.4.9. Banque Scotia (1990)</h4>
+                            <img src="imagenes/1990.png" alt="Banque Scotia" style="max-height: 60px; width: auto; display: block; margin: 5px auto;">
+                            <p style="font-size:0.8rem;">Nombre comercial en Quebec.</p>
+                        </div>
+
+                        <div class="logo-item">
+                            <h4>1.4.10. Logo Scotiabank (1998)</h4>
+                            <img src="imagenes/1998.png" alt="Logo Scotiabank 1998" style="max-height: 60px; width: auto; display: block; margin: 5px auto;">
+                            <p style="font-size:0.8rem;">Se elimina el recuadro. Rojo puro y definido.</p>
+                        </div>
+
+                        <div class="logo-item">
+                            <h4>1.4.11. Rediseño Digital (2019)</h4>
+                            <img src="imagenes/2019.png" alt="Rediseño Digital" style="max-height: 60px; width: auto; display: block; margin: 5px auto;">
+                            <p style="font-size:0.8rem;">Simplicidad para el contexto digital. Cercanía e innovación.</p>
+                        </div>
+
+                        <div class="logo-item">
+                            <h4>1.4.12. 190 Aniversario (2022)</h4>
+                            <img src="imagenes/2022.png" alt="190 Aniversario" style="max-height: 60px; width: auto; display: block; margin: 5px auto;">
+                            <p style="font-size:0.8rem;">Edición especial conmemorativa.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 7: 1.5 y 1.6 Trabajadores y Razón Social -->
+            <div class="slide" data-title="1.5. y 1.6. Datos Corp.">
+                <h3>1.5. Número de Trabajadores</h3>
+                <p>Great Place to Work reportó aprox. 5,722 personas. Informes corporativos hablan de más de 10,000 "Scotiabankers" a nivel grupo.</p>
+                <ul>
+                    <li><strong>Género:</strong> 54% Mujeres / 46% Hombres (Fuerte representación femenina).</li>
+                    <li><strong>Generaciones:</strong> 56% Millennials (Fuerza laboral joven).</li>
+                    <li><strong>Edad:</strong> Más de dos tercios tienen menos de 45 años.</li>
+                    <li><strong>Antigüedad:</strong> 29.9% tiene más de 10 años de servicio.</li>
+                </ul>
+
+                <h3>1.6. Razón Social y Jurídica</h3>
+                <table>
+                    <tr>
+                        <th width="30%">Elemento</th>
+                        <th>Detalle</th>
+                    </tr>
+                    <tr><td>Razón Social</td><td>SCOTIABANK PERU S.A.A.</td></tr>
+                    <tr><td>Tipo Jurídico</td><td>Sociedad Anónima (S.A.A.)</td></tr>
+                    <tr><td>RUC</td><td>20100043140</td></tr>
+                    <tr><td>Estado</td><td>Activo</td></tr>
+                    <tr><td>Dirección</td><td>Av. Dionisio Derteano 102, San Isidro, Lima.</td></tr>
+                    <tr><td>Relación</td><td>Subsidiaria de The Bank of Nova Scotia.</td></tr>
+                </table>
+            </div>
+
+            <!-- Slide 8: 1.7 y 1.8 Mercado y Proveedores -->
+            <div class="slide" data-title="1.7. y 1.8. Mercado/Prov.">
+                <h3>1.7. Mercado que Abastece</h3>
+                <p>Scotiabank es un banco universal, tercero en colocaciones y cuarto en depósitos.</p>
+                <ul>
+                    <li><strong>Personas y PYMEs (Retail):</strong> Millones de clientes con cuentas, tarjetas y préstamos.</li>
+                    <li><strong>Grandes Corporaciones (Wholesale):</strong> Banca de inversión, leasing, mercado de capitales.</li>
+                    <li><strong>Subsidiarias:</strong> CrediScotia (Microfinanzas), Scotia Fondos.</li>
+                    <li><strong>Clientes Afluentes (Wealth Management):</strong> Activos invertibles > USD 500,000.</li>
+                </ul>
+
+                <h3>1.8. Principales Proveedores</h3>
+                <table>
+                    <thead>
+                        <tr><th>Categoría</th><th>Proveedor</th><th>Importancia</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Tecnología</td><td>Stefanini IT, Zytrust</td><td>Canales digitales y biometría.</td></tr>
+                        <tr><td>Auditoría</td><td>PwC, Ernst & Young</td><td>Transparencia financiera.</td></tr>
+                        <tr><td>Legal</td><td>Estudio Muñiz, Payet</td><td>Gestión de riesgo legal.</td></tr>
+                        <tr><td>Riesgos</td><td>Sentinel, Experian</td><td>Evaluación crediticia.</td></tr>
+                        <tr><td>Pagos</td><td>Cía Peruana de Medios de Pago</td><td>Procesamiento tarjetas.</td></tr>
+                        <tr><td>Logística</td><td>Iron Mountain, Enlace</td><td>Gestión documental.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Slide 9: 1.9 Producto Principal -->
+            <div class="slide" data-title="1.9. Producto Principal">
+                <h3>1.9. Producto Principal: Crédito Hipotecario</h3>
+                <p>Producto estratégico para financiar la adquisición, construcción o remodelación de vivienda.</p>
+                
+                <h4>Componentes:</h4>
+                <ul>
+                    <li><strong>Tradicional:</strong> Financia hasta 90% a 30 años.</li>
+                    <li><strong>MiVivienda:</strong> Cofinanciado por el Estado (Bono del Buen Pagador).</li>
+                    <li><strong>Emprendedor:</strong> Para independientes, evaluación de ingresos flexible.</li>
+                </ul>
+
+                <h4>Beneficios:</h4>
+                <ul>
+                    <li><strong>Flexibilidad:</strong> Cuotas simples o dobles, tasas fijas o mixtas.</li>
+                    <li><strong>Cuota Comodín:</strong> Permite suspender una cuota mensual (bajo condiciones).</li>
+                    <li><strong>Plan de Ahorro:</strong> Para calificar demostrando capacidad de ahorro.</li>
+                </ul>
+
+                <h4>Gastos y Especificaciones:</h4>
+                <p>Incluye gastos notariales, registrales, seguro de desgravamen y seguro de inmueble. Requiere ingreso mínimo aprox. S/ 1,200 y cuota inicial 10%.</p>
+            </div>
+
+            <!-- Slide 10: 1.10 y 1.11 Publicidad y Contexto -->
+            <div class="slide" data-title="1.10. y 1.11. Publi/Contexto">
+                <h3>1.10. Afiches y Página Web (Publicidad)</h3>
+                <p>Estrategia que combina mensajes emotivos ("¿Cuál es tu mayor gratificación?") con funcionalidad moderna.</p>
+
+                <div class="img-box">
+    
+                    <div style="display: flex; gap: 5px; justify-content: space-between; margin-bottom: 10px;">
+
+                        <img src="imagenes/fig16.png" alt="Web Oficial" style="flex: 1; height: 100px; object-fit: cover; border-radius: 4px; border: 1px solid #ccc;">
+
+                        <img src="imagenes/fig17.png" alt="Facebook" style="flex: 1; height: 100px; object-fit: cover; border-radius: 4px; border: 1px solid #ccc;">
+
+                        <img src="imagenes/fig18.png" alt="Instagram" style="flex: 1; height: 100px; object-fit: cover; border-radius: 4px; border: 1px solid #ccc;">
+
+                        <img src="imagenes/fig19.png" alt="TikTok" style="flex: 1; height: 100px; object-fit: cover; border-radius: 4px; border: 1px solid #ccc;">
+0
+                        <img src="imagenes/fig20.png" alt="Twitter X" style="flex: 1; height: 100px; object-fit: cover; border-radius: 4px; border: 1px solid #ccc;">
+
+                    </div>
+
+                    <div class="img-caption">Figuras 16-20: Web, Facebook, Instagram, TikTok, Twitter (X)</div>
+                </div>
+
+                <h3>1.11. Contexto del Sector Bancario en el Perú</h3>
+                <p>Notable concentración en 4 entidades (BCP, BBVA, Scotiabank, Interbank) que abarcan más del 80% del mercado.</p>
+                <p><strong>Cambios recientes:</strong></p>
+                <ul>
+                    <li><strong>Digitalización:</strong> Crecimiento exponencial post-pandemia.</li>
+                    <li><strong>Inclusión Financiera:</strong> Impulso de la SBS en zonas rurales.</li>
+                    <li><strong>Fintechs:</strong> Competencia ágil y de bajo costo.</li>
+                    <li><strong>Regulación:</strong> Marco estricto de la SBS.</li>
+                </ul>
+            </div>
+
+            <!-- Slide 11: 2.1 Visión, Misión y Valores -->
+            <div class="slide" data-title="2.1. Visión y Misión">
+                <h1>2. Análisis Planeamiento Estratégico</h1>
+                
+                <div style="background: #fff; padding: 20px; border-left: 5px solid var(--primary); margin-bottom: 20px;">
+                    <h3>2.1.1. Visión</h3>
+                    <p style="font-size: 1.2rem; font-style: italic;">"Ser el socio financiero más confiable de nuestros clientes, para ofrecer un crecimiento sostenible y rentable, y maximizar el rendimiento total para los accionistas."</p>
+                    <p><strong>Análisis:</strong> Inspiradora (foco en confianza), clara y alineada con accionistas y clientes.</p>
+                </div>
+
+                <div style="background: #fff; padding: 20px; border-left: 5px solid #333; margin-bottom: 20px;">
+                    <h3>2.1.2. Misión</h3>
+                    <p style="font-size: 1.2rem; font-style: italic;">"Empoderar a nuestros clientes y empresas a facilitar el éxito financiero y ayudarlos a alcanzar sus metas económicas a través de nuestros productos y servicios financieros innovadores, ágiles y seguros, para construir relaciones de confianza que nos convierten en su socio preferente."</p>
+                    <p><strong>Análisis:</strong> Satisface la necesidad de éxito financiero, dirigida a personas y empresas, mediante innovación y confianza.</p>
+                </div>
+
+                <h3>2.1.3. Los Valores de la Empresa</h3>
+                <ul>
+                    <li><strong>Integridad:</strong> Honestidad y ética (Código de Conducta).</li>
+                    <li><strong>Respeto:</strong> Dignidad e inclusión.</li>
+                    <li><strong>Responsabilidad:</strong> Cultura de riesgo y cumplimiento.</li>
+                    <li><strong>Pasión:</strong> Orgullo y compromiso social.</li>
+                    <li><strong>Enfoque en el Cliente:</strong> Escucha activa y protección.</li>
+                    <li><strong>Inclusión:</strong> Accesibilidad y estrategia DEI.</li>
+                </ul>
+            </div>
+
+            <!-- Slide 12: 2.2 Estructura Organizacional -->
+            <div class="slide" data-title="2.2. Estructura Org.">
+                <h3>2.2. Análisis de la Estructura Organizacional</h3>
+                    <div class="img-box">
+                        
+                        <img src="imagenes/organigrama.png" alt="Organigrama Estructural" style="width: 100%; height: auto; border-radius: 5px;">
+
+                        <div class="img-caption">Figura 21: Organigrama de Scotiabank (Niveles Estratégico, Táctico y Operativo)</div>
+                    </div>
+                
+                <p><strong>Tipo de Departamentalización:</strong> Híbrida o Mixta.</p>
+                <ul>
+                    <li><strong>Funcional:</strong> Apoyo y Asesoría (RRHH, Legal, Finanzas).</li>
+                    <li><strong>Por Productos/Servicios:</strong> Wealth Management, Banca Corporativa.</li>
+                    <li><strong>Por Clientes:</strong> Retail vs Wholesale.</li>
+                </ul>
+                <p><strong>Tipo de Estructura:</strong> Jerárquica y Vertical (Piramidal). Autoridad fluye desde el Country Manager hacia abajo.</p>
+            </div>
+
+            <!-- Slide 13: 2.3 Cultura Organizacional -->
+            <div class="slide" data-title="2.3. Cultura Org.">
+                <h3>2.3. Análisis Cultura Organizacional</h3>
+                
+                <h4>2.3.1. Valores y Enfoque</h4>
+                <p>Integridad, Respeto, Pasión y Enfoque al Cliente son los pilares.</p>
+
+                <h4>2.3.2. Diversidad, Equidad e Inclusión (DEI)</h4>
+                <p>50% del equipo de liderazgo en Perú son mujeres. Cultura de cambio reconocida.</p>
+
+                <h4>2.3.3. Desarrollo Profesional</h4>
+                <p>Reconocido por Merco Talento y Great Place to Work. Fomenta crecimiento y becas.</p>
+
+                <h4>2.3.4. Sostenibilidad (ScotiaRISE)</h4>
+                <p>Inclusión financiera, Acción climática y Resiliencia económica.</p>
+
+                <h4>2.3.5. Estrategia y Perspectiva</h4>
+                <p>Foco en ser socio estratégico, aprovechando capacidades internacionales.</p>
+            </div>
+
+            <!-- Slide 14: 2.4 Calidad (ASG) -->
+            <div class="slide" data-title="2.4. Calidad (ASG)">
+                <h3>2.4. Análisis del Manejo de la Calidad (ASG)</h3>
+                    <div class="img-box">
+                        <img src="imagenes/asg.png" alt="Estrategia ASG" style="max-height: 300px; width: auto; display: block; margin: 0 auto;">
+                        
+                        <div class="img-caption">Figura 22: Estrategia ASG (Acción Ambiental, Resiliencia Económica, Sociedad Inclusiva, Liderazgo)</div>
+                    </div>
+
+                <ul>
+                    <li><strong>2.4.1. Gobernanza:</strong> Calificación "AAA" de MSCI. Integridad y responsabilidad.</li>
+                    <li><strong>2.4.2. Experiencia al Cliente:</strong> Escucha activa, Excelencia Digital y Canales Híbridos.</li>
+                    <li><strong>2.4.3. Gestión del Negocio:</strong> Resiliencia económica y gestión prudente de provisiones.</li>
+                    <li><strong>2.4.4. Compromiso Ambiental:</strong> Financiamiento de soluciones sostenibles y reducción de impacto interno.</li>
+                </ul>
+                <p><strong>Reconocimientos:</strong> Great Place to Work, EMA, Aequales, Premio ABE.</p>
+            </div>
+
+            <!-- Slide 15: 2.5.1 y 2.5.2 AMOFHIT -->
+            <div class="slide" data-title="2.5. FODA Interno (AMOFHIT)">
+                <h3>2.5. Análisis FODA Interno</h3>
+                
+                <h4>2.5.1. Cadena de Valor de Porter</h4>
+                <div class="img-box" style="height: 100px;">[Figura 24: Cadena de Valor]</div>
+
+                <h4>2.5.2. Análisis AMOFHIT (Resumen)</h4>
+                <p>Evaluación de áreas clave:</p>
+                <ul>
+                    <li><strong>Administración (A):</strong> Fortaleza en Gobierno Corporativo. Debilidad en costos operativos altos.</li>
+                    <li><strong>Marketing (M):</strong> Fortaleza en estrategias omnicanal. Debilidad en desigualdad de experiencia en agencias.</li>
+                    <li><strong>Operaciones (O):</strong> Fortaleza en procesos KYC. Debilidad en reclamos INDECOPI y Core "Legacy".</li>
+                    <li><strong>Finanzas (F):</strong> Fortaleza en liquidez y respaldo global. Debilidad en ROE menor al líder.</li>
+                    <li><strong>RRHH (H):</strong> Fortaleza en paridad de género. Debilidad en rotación operativa.</li>
+                    <li><strong>Informática (I):</strong> Fortaleza en ciberseguridad. Debilidad en dependencia global.</li>
+                    <li><strong>Tecnología (T):</strong> Inversión en Cloud y Digitalización.</li>
+                </ul>
+            </div>
+
+            <!-- Slide 16: 2.5.3 EFI -->
+            <div class="slide" data-title="2.5.3. Matriz EFI">
+                <h3>2.5.3. Matriz EFI (Evaluación Factores Internos)</h3>
+                <div class="img-box" style="height: 200px;">
+                    <div class="img-icon">📊</div>
+                    <div>Figura 26: Matriz EFI</div>
+                </div>
+                <p><strong>Fortalezas Principales:</strong> Respaldo financiero global, calificación AAA, gobierno corporativo sólido.</p>
+                <p><strong>Debilidades Principales:</strong> Alto costo operativo de red física, sistemas heredados (legacy), incidencia de reclamos.</p>
+                <p><strong>Resultado Ponderado:</strong> 3.13 (Posición interna fuerte).</p>
+            </div>
+
+            <!-- Slide 17: 2.6.1 Porter -->
+            <div class="slide" data-title="2.6.1. Porter">
+                <h3>2.6. Análisis Externo</h3>
+                <h4>2.6.1. Análisis Microentorno (5 Fuerzas de Porter)</h4>
+                <div class="img-box" style="height: 200px;">
+                    <div class="img-icon">🛡️</div>
+                    <div>Figura 28: Gráfico Porter</div>
+                </div>
+                <ul>
+                    <li><strong>Amenaza Nuevos Competidores (Baja-Moderada):</strong> Barreras altas, pero crecen Fintechs/Neobancos.</li>
+                    <li><strong>Poder Proveedores (Moderado):</strong> Poder en talento tech y proveedores críticos de nube.</li>
+                    <li><strong>Poder Clientes (Moderado-Alto):</strong> Mayor información, facilidad de cambio, interoperabilidad.</li>
+                    <li><strong>Productos Sustitutos (Alta):</strong> Ecosistema Fintech, Cajas Municipales.</li>
+                    <li><strong>Rivalidad (Alta):</strong> Oligopolio concentrado (4 bancos). Competencia digital agresiva.</li>
+                </ul>
+            </div>
+
+            <!-- Slide 18: 2.6.2 y 2.6.3 PESTEL y EFE -->
+            <div class="slide" data-title="2.6.2. PESTEL y EFE">
+                <h4>2.6.2. Análisis Macroentorno (PESTEL)</h4>
+                <ul>
+                    <li><strong>Político:</strong> Incertidumbre política, impulso a Sandbox.</li>
+                    <li><strong>Económico:</strong> Crecimiento PBI moderado, control inflación.</li>
+                    <li><strong>Social:</strong> Demanda sostenibilidad, brecha digital.</li>
+                    <li><strong>Tecnológico:</strong> IA, Ciberseguridad, Pagos digitales.</li>
+                    <li><strong>Ecológico:</strong> Fenómenos extremos, finanzas verdes.</li>
+                    <li><strong>Legal:</strong> Ley Fintech, protección de datos.</li>
+                </ul>
+
+                <h4>2.6.3. Matriz EFE (Evaluación Factores Externos)</h4>
+                <div class="img-box" style="height: 150px;">
+                    <div class="img-icon">📉</div>
+                    <div>Figura 30: Matriz EFE</div>
+                </div>
+                <p><strong>Oportunidades:</strong> Digitalización, pagos inmediatos, finanzas verdes.</p>
+                <p><strong>Amenazas:</strong> Inestabilidad política, ciberataques, competencia no tradicional.</p>
+                <p><strong>Resultado Ponderado:</strong> 2.85 (Respuesta superior al promedio).</p>
+            </div>
+
+            <!-- Slide 19: 2.7 CAME -->
+            <div class="slide" data-title="2.7. Análisis CAME">
+                <h3>2.7. Análisis Cruce FODA con CAME</h3>
+                <div class="img-box" style="height: 300px;">
+                    <div class="img-icon">🔄</div>
+                    <div>Figura 31: Matriz CAME Completa</div>
+                </div>
+                <ul>
+                    <li><strong>Corregir (D+O):</strong> Migrar transacciones a digital para reducir costo de agencias. Modernizar core bancario.</li>
+                    <li><strong>Afrontar (A+F):</strong> Usar ciberseguridad para mitigar fraudes. Usar calificación AAA para mantener confianza.</li>
+                    <li><strong>Mantener (F+O):</strong> Capitalizar respaldo global para liderar finanzas verdes y proyectos grandes.</li>
+                    <li><strong>Explorar (A+D):</strong> Planes de eficiencia agresivos y alianzas para reducir impacto de competencia fintech.</li>
+                </ul>
+            </div>
+
+            <!-- Slide 20: 2.8 Mapa Estratégico -->
+            <div class="slide" data-title="2.8. Mapa Estratégico">
+                <h3>2.8. Mapa Estratégico</h3>
+                <div class="img-box" style="height: 400px;">
+                    <div class="img-icon">🗺️</div>
+                    <div>Figura 32: Mapa Estratégico</div>
+                    <div class="img-caption">Perspectivas Financiera, Clientes, Procesos y Aprendizaje</div>
+                </div>
+                <p>Objetivos encadenados desde el aprendizaje (talento digital) -> procesos (modernización core) -> clientes (confianza y app líder) -> financiera (rentabilidad sostenible).</p>
+            </div>
+
+            <!-- Slide 21: 3. Control Estratégico -->
+            <div class="slide" data-title="3. Control Estratégico">
+                <h1>3. Control Estratégico</h1>
+                
+                <h3>3.1. Cuadro de Mando Integral (BSC)</h3>
+                <div class="img-box" style="height: 300px;">
+                    <div class="img-icon">📋</div>
+                    <div>Figura 33: Balanced Scorecard</div>
+                </div>
+                <p>Indicadores clave (KPIs) propuestos para medir el desempeño en las 4 perspectivas.</p>
+
+                <h3>3.2. Tecnología y Sistemas de Información</h3>
+                <div class="img-box" style="height: 200px;">[Figura 34: Sistemas de Información]</div>
+                <ul>
+                    <li><strong>Canales Digitales (App/Web):</strong> B2C. Operaciones financieras, autoservicio.</li>
+                    <li><strong>Telebanking (Scotia Cash):</strong> B2B. Gestión de tesorería empresarial.</li>
+                    <li><strong>Google Cloud Platform (GCP):</strong> Estratégico. Infraestructura, IA y datos.</li>
+                    <li><strong>Salesforce (CRM):</strong> Visión 360 del cliente, gestión comercial.</li>
+                </ul>
+            </div>
+
+            <!-- Slide 22: 4. Dirección y Manuales -->
+            <div class="slide" data-title="4. Dirección y Manuales">
+                <h1>4. Dirección Estratégica, Liderazgo, Motivación</h1>
+                
+                <h3>4.1. Implementación de Estrategias</h3>
+                <p><strong>4.1.1. Fase de Implementación (Ejecución):</strong> Despliegue en cascada (ROF -> MOF). Asignación de recursos y proyectos habilitadores.</p>
+                <p><strong>4.1.2. Fase de Institucionalización (Permanencia):</strong> Formalización en documentos de gestión, integración cultural y medición por KPIs.</p>
+
+                <h3>4.2. Manuales Organizacionales (MOF y ROF)</h3>
+                <ul>
+                    <li><strong>4.2.1. MOF (Manual de Organización y Funciones):</strong> Detalla funciones puesto por puesto. Base para RRHH, evaluación y auditoría (segregación de funciones).</li>
+                    <li><strong>4.2.2. Estructura Organizacional:</strong> Listado de Vicepresidencias y Gerencias Generales de subsidiarias.</li>
+                    <li><strong>4.2.3. ROF (Reglamento de Organización y Funciones):</strong> Documento normativo de más alto nivel. Define estructura orgánica macro y líneas de autoridad.</li>
+                    <li><strong>Enlace a la pagina:</strong> https://www.scotiabank.com.pe/Acerca-de/Scotiabank-Peru/Mas-informacion/codigo-de-etica </li>
+                    <li><strong>Enlace a documentos:</strong> https://upeuedupe-my.sharepoint.com/:f:/g/personal/henyelrey_garcia_upeu_edu_pe/IgBBzSnqLzqiQ5MfIKuwa-SXAXaGpYIM4MSiVdBB1XYlFbQ?e=6d0jH9 </li>
+                </ul>
+            </div>
+
+            <!-- Slide 23: Referencias -->
+            <div class="slide" data-title="Referencias">
+                <h1>5. Referencias</h1>
+                <ul style="font-size: 0.9rem;">
+                    <li>Cámara de Comercio Canadá-Perú. (n.d.). SCOTIABANK PERU S.A.A.</li>
+                    <li>Google Maps & Street View (2024-2025). Ubicaciones Sedes.</li>
+                    <li>Pizarro, M. (2013). INFORME DE CLASIFICACION DE RIESGO.</li>
+                    <li>Scotiabank. (2022a). CÓDIGO DE CONDUCTA SCOTIABANK.</li>
+                    <li>Scotiabank. (2022b). Scotiabank, through the lens of the last 190 years.</li>
+                    <li>Scotiabank. (2023). 2023 ESG Report.</li>
+                    <li>Scotiabank Perú S.A.A. (2023, 2024, 2025). Memorias Anuales, Web Oficial, Blog.</li>
+                </ul>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Lógica de Presentación
+        const slides = document.querySelectorAll('.slide');
+        const tocContainer = document.getElementById('toc');
+        const headerTitle = document.getElementById('header-title');
+        const slideCounter = document.getElementById('slide-counter');
+        const btnPrev = document.getElementById('btnPrev');
+        const btnNext = document.getElementById('btnNext');
+        let currentSlide = 0;
+
+        // Inicializar TOC
+        slides.forEach((slide, index) => {
+            const title = slide.getAttribute('data-title');
+            const li = document.createElement('li');
+            const button = document.createElement('button');
+            button.innerText = title;
+            button.onclick = () => goToSlide(index);
+            li.appendChild(button);
+            tocContainer.appendChild(li);
+        });
+
+        const tocButtons = document.querySelectorAll('#toc button');
+
+        function updateUI() {
+            // Actualizar Slides
+            slides.forEach((slide, index) => {
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                } else {
+                    slide.classList.remove('active');
+                }
+            });
+
+            // Actualizar TOC
+            tocButtons.forEach((btn, index) => {
+                if (index === currentSlide) {
+                    btn.classList.add('active');
+                    btn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+
+            // Actualizar Header
+            headerTitle.innerText = slides[currentSlide].getAttribute('data-title');
+            slideCounter.innerText = `${currentSlide + 1} / ${slides.length}`;
+
+            // Botones
+            btnPrev.disabled = currentSlide === 0;
+            btnNext.disabled = currentSlide === slides.length - 1;
+        }
+
+        function goToSlide(index) {
+            currentSlide = index;
+            updateUI();
+        }
+
+        function nextSlide() {
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+                updateUI();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateUI();
+            }
+        }
+
+        // Teclado
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextSlide();
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') prevSlide();
+        });
+
+        // Iniciar
+        updateUI();
+    </script>
+</body>
+</html>
